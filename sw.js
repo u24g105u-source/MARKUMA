@@ -1,3 +1,21 @@
-const CACHE='markuma-v1.9';self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','index.html','style.css','app.js','manifest.json','assets/sousuo.png','assets/feichangdai.png',...['huang','cheng','hong','zuozhe','zuozhebeimian','face','hongshui','haixiao','nishiliu','shantihuapo','huoshan'].map(n=>'assets/'+n+'.svg')]))));self.addEventListener('fetch',e=>{if(e.request.method==='GET'&&new URL(e.request.url).origin===self.location.origin)e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))});
-
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('markuma-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+const CACHE = 'markuma-v1.10';
+const files = [
+  './', 'index.html', 'style.css', 'app.js', 'manifest.json',
+  'assets/icon-192.png', 'assets/icon-512.png', 'assets/sousuo.png', 'assets/feichangdai.png',
+  ...['huang', 'cheng', 'hong', 'zuozhe', 'zuozhebeimian', 'face', 'hongshui',
+    'haixiao', 'nishiliu', 'shantihuapo', 'huoshan'].map(name => 'assets/' + name + '.svg')
+];
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(files)));
+});
+self.addEventListener('fetch', event => {
+  if (event.request.method === 'GET' && new URL(event.request.url).origin === self.location.origin) {
+    event.respondWith(fetch(event.request).catch(() => caches.match(event.request)));
+  }
+});
+self.addEventListener('activate', event => {
+  event.waitUntil(caches.keys()
+    .then(keys => Promise.all(keys.filter(key => key.startsWith('markuma-') && key !== CACHE)
+      .map(key => caches.delete(key))))
+    .then(() => self.clients.claim()));
+});
